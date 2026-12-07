@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>産廃HPチェッカー|廃棄物処理会社のホームページ診断</title>
+<style>
+:root{--bg:#f2f6f3;--card:#fff;--tx:#12221a;--sub:#586a5f;--ac:#12804f;--ac2:#0a5a37;--b:#e84d1c;--bd:#dce6de;--soft:#e8f4ed;--sh:0 8px 30px rgba(14,60,38,.09);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1511;--card:#16211b;--tx:#e8f1ea;--sub:#9db0a3;--ac:#3fcf8b;--ac2:#0b3d27;--b:#ff8a5c;--bd:#293a30;--soft:#1b2b22;--sh:none}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.75}
+a{color:inherit}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding-top:env(safe-area-inset-top,0px)}
+nav div{max-width:1040px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:10px}
+nav b{font-size:1.05rem}nav span a{margin-left:16px;text-decoration:none;font-size:.88rem;color:var(--sub)}@media(max-width:640px){nav span a:not(.cta){display:none}}
+.cta{background:var(--ac);color:#fff!important;padding:8px 16px;border-radius:99px;font-weight:700}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#34c98a55,transparent),linear-gradient(135deg,#093f27,#12804f);color:#fff;padding:60px 0 110px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 14px;font-size:.8rem;font-weight:700;letter-spacing:.06em}
+.hero h1{font-size:clamp(1.9rem,5.2vw,3rem);line-height:1.3;margin:16px 0}.hero h1 em{font-style:normal;color:#8ef0c0}
+.hero p{opacity:.92;max-width:520px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),#2bb673);color:#fff;border:0;border-radius:12px;padding:14px 30px;font:inherit;font-weight:800;cursor:pointer;margin:14px 10px 0 0;box-shadow:0 6px 18px rgba(18,128,79,.35);text-decoration:none}
+.btn.w{background:#fff;color:#0a5a37;box-shadow:none}.btn.g{background:none;color:var(--ac);border:1.5px solid var(--ac);box-shadow:none}
+.mock{background:var(--card);color:var(--tx);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);transform:rotate(2deg)}
+.mock small{color:var(--sub)}
+.mrow{display:flex;align-items:center;gap:10px;font-size:.78rem;margin:7px 0}.mrow span:first-child{width:92px}.mrow .bar{flex:1}
+section{padding:64px 0}h2.t{font-size:clamp(1.4rem,3.5vw,1.9rem);text-align:center;margin:0 0 8px}p.lead{text-align:center;color:var(--sub);margin:0 auto 32px;max-width:600px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--bd);padding:22px}
+.ic{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:1.05rem}.sub{color:var(--sub);font-size:.88rem}
+.card ul{margin:8px 0 0;padding-left:1.1em;font-size:.82rem;color:var(--sub)}
+#diag{background:linear-gradient(var(--soft),transparent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.box{border:1.5px dashed var(--bd);border-radius:14px;padding:14px}.box.a{border-color:var(--ac)}.box.b{border-color:var(--b)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;color:#fff;border-radius:6px;padding:1px 9px;margin-bottom:6px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;margin-top:6px}
+textarea{height:110px;font:12px monospace}
+details{margin-top:10px;font-size:.88rem;color:var(--sub)}summary{cursor:pointer}
+#scan{display:none;text-align:center;padding:30px}.sp{width:54px;height:54px;border:5px solid var(--bd);border-top-color:var(--ac);border-radius:50%;margin:0 auto 14px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+#scan li{list-style:none;color:var(--sub);font-size:.9rem;opacity:.3;transition:.3s}#scan li.on{opacity:1;color:var(--ac);font-weight:700}#scan ul{padding:0;margin:0}
+#res{display:none}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;align-items:center;text-align:center}
+.ring{position:relative;width:180px;height:180px;margin:0 auto}.ring svg{transform:rotate(-90deg)}.ring .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring .n b{font-size:2.9rem;line-height:1}
+.rank{display:inline-block;margin-top:6px;font-weight:800;padding:3px 14px;border-radius:99px;background:var(--soft);color:var(--ac)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.kpi div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font-size:1.4rem;color:var(--ac)}.kpi span{font-size:.75rem;color:var(--sub)}
+.bar{height:9px;background:var(--bd);border-radius:5px;overflow:hidden;margin:3px 0}.bar i{display:block;height:100%;border-radius:5px}
+.cat{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin:11px 0;font-size:.9rem}
+.pri{flex:none;height:26px;font-size:.75rem;font-weight:800;color:#fff;border-radius:6px;padding:2px 9px;white-space:nowrap}.hi{background:#d6361f}.md{background:#e08a00}.lo{background:#7a8a80}
+.sg{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}
+.ok{color:var(--ac);font-weight:800}.ng{color:#d6361f;font-weight:800}
+.off{font-size:.7rem;background:var(--soft);color:var(--ac);border-radius:4px;padding:0 6px;margin-left:6px}
+.rm{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.rm div{border:1px solid var(--bd);border-radius:14px;padding:14px}.rm h4{margin:0 0 6px;color:var(--ac)}.rm li{font-size:.85rem;margin:3px 0}
+.gap{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:14px;font-size:.9rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.84rem}td,th{border-bottom:1px solid var(--bd);padding:7px;text-align:left}
+#ai{white-space:pre-wrap;font-size:.92rem;margin-top:12px}
+.stack>*{margin-bottom:18px}
+footer{background:linear-gradient(135deg,#093f27,#12804f);color:#fff;text-align:center;padding:56px 18px}
+@media print{nav,.hero,#inp,.noprint,section:not(#diag),footer{display:none!important}}
+</style></head><body>
+<nav><div><b>♻ 産廃HPチェッカー</b><span><a href="#why">特長</a><a href="#items">診断項目</a><a href="#faq">FAQ</a><a class="cta" href="#diag">無料診断</a></span></div></nav>
+
+<div class="hero"><div class="wrap"><div>
+<span class="eyebrow">廃棄物処理業 専用</span>
+<h1>そのホームページ、<br><em>排出事業者に選ばれる</em><br>サイトですか?</h1>
+<p>許可の見せ方、優良認定、電子マニフェスト、問い合わせ導線。取引先選びで見られる27項目を100点満点で採点し、改善の順番まで示します。</p>
+<a class="btn w" href="#diag">無料で診断する</a><a class="btn g" style="color:#fff;border-color:#fff" href="#items">診断項目を見る</a></div>
+<div class="mock"><small>診断レポートのイメージ(架空データ)</small><div style="display:flex;align-items:center;gap:16px;margin:10px 0"><div style="font-size:3rem;font-weight:800;color:var(--ac)">72<small style="font-size:1rem">/100</small></div><span class="rank">A 良好</span></div>
+<div class="mrow"><span>許可・法令</span><div class="bar"><i style="width:88%;background:var(--ac)"></i></div></div>
+<div class="mrow"><span>信頼性</span><div class="bar"><i style="width:70%;background:var(--ac)"></i></div></div>
+<div class="mrow"><span>問い合わせ導線</span><div class="bar"><i style="width:55%;background:var(--ac)"></i></div></div>
+<div class="mrow"><span>実績・事例</span><div class="bar"><i style="width:40%;background:var(--ac)"></i></div></div>
+<div class="mrow"><span>集客基盤</span><div class="bar"><i style="width:80%;background:var(--ac)"></i></div></div>
+<div style="margin-top:10px;font-size:.8rem"><span class="pri hi">優先度:高 +6点</span> 電話番号をタップ発信に</div></div></div></div>
+
+<section id="why"><div class="wrap"><h2 class="t">一般のSEO診断では見えない項目を採点</h2><p class="lead">排出事業者が最初に確認するのは「許可を持っているか」「自社の廃棄物を扱えるか」。業界の基準で見ます。</p>
+<div class="g3"><div class="card"><div class="ic">📋</div><h3>許可情報の見せ方</h3><p class="sub">許可番号・対応品目・対応エリアが探しやすいかを判定します。</p></div>
+<div class="card"><div class="ic">🏅</div><h3>優良認定基準に対応</h3><p class="sub">環境省の優良産廃処理業者認定の基準(遵法性・透明性・環境配慮・電子マニフェスト・財務)を採点に反映しています。</p></div>
+<div class="card"><div class="ic">🎯</div><h3>優先順位が分かる</h3><p class="sub">加点の大きい項目から順に表示。どこから直せばよいかが一目で分かります。</p></div>
+<div class="card"><div class="ic">🗺</div><h3>改善ロードマップ</h3><p class="sub">加点が大きい順に「今週・今月・中長期」で整理します。</p></div>
+<div class="card"><div class="ic">🤖</div><h3>AIによる講評</h3><p class="sub">ルール判定に加え、AIが文章面の強みと改善点をコメントします。</p></div>
+<div class="card"><div class="ic">📄</div><h3>レポート出力</h3><p class="sub">CSVのダウンロードと印刷/PDF保存で、社内共有や提案資料に使えます。</p></div></div></div></section>
+
+<section id="diag"><div class="wrap stack"><h2 class="t">無料HP診断(サイト全体)</h2><p class="lead">サイトのURLを入力するだけ。トップページから会社概要・事業内容・採用など主要ページ(最大12ページ)を自動で巡回し、サイト全体を総合採点します。比較サイトは任意です。</p>
+<div class="card" id="inp"><div class="grid" style="grid-template-columns:1fr"><div class="box a"><span class="tag" style="background:var(--ac)">自社サイト</span><input id="nA" placeholder="会社名(任意)"><input id="uA" placeholder="https://診断したいサイトのURL" inputmode="url"><details><summary>URLで取得できないとき:HTMLソースを貼り付けて診断</summary><textarea id="sA" placeholder="HTMLソースを貼り付け"></textarea>ページを右クリック →「ページのソースを表示」→ 全選択 → コピー</details></div>
+</div>
+
+<button class="btn" id="go">診断スタート</button><button class="btn g" id="sample">サンプルで試す</button></div>
+<div class="card" id="scan"><div class="sp"></div><b>診断中…</b><ul id="steps"></ul></div>
+
+<div id="res" class="stack">
+<div class="card"><div class="top" id="top"></div><div class="kpi" id="kpi"></div><div id="gap"></div></div>
+<div class="card"><h3>カテゴリ別スコア</h3><div class="grid" style="align-items:center"><div style="text-align:center"><svg id="radar" viewBox="0 0 340 300" style="max-width:380px;width:100%"></svg></div><div id="cats"></div></div></div>
+<div class="card"><h3>ページ別診断</h3><p class="sub" id="pgsub"></p><div class="tw" id="pgs"></div></div>
+<div class="card"><h3>改善ロードマップ</h3><div class="rm" id="rm"></div></div>
+<div class="card"><h3>改善提案(加点の大きい順)</h3><div id="sug"></div></div>
+<div class="card noprint" id="aic" style="display:none"><h3>🤖 AI講評</h3><p class="sub">貼り付けたページの文章をAIが読み、内容面を評価します。</p><button class="btn" id="aibtn">AI講評を生成</button><div id="ai"></div></div>
+<div class="card"><h3>全チェック項目</h3><div class="tw" id="all"></div></div>
+<div class="noprint"><button class="btn g" id="csv">CSVダウンロード</button><button class="btn g" onclick="window.print()">印刷 / PDF保存</button></div>
+</div></div></section>
+
+<section id="items"><div class="wrap"><h2 class="t">診断する6カテゴリ・27項目</h2><p class="lead">「優良」は優良産廃処理業者認定の基準に対応する項目です。</p><div class="g3" id="cards"></div></div></section>
+
+<section id="faq"><div class="wrap" style="max-width:720px"><h2 class="t">よくある質問</h2><br>
+<div class="card"><details open><summary><b>URLを入れるだけで診断できませんか?</b></summary><p>はい。サイトのURLを入力すると、トップページと内部リンクから主要ページ(最大12ページ)を自動で巡回して採点します。取得できない場合のみ、HTMLソースの貼り付けでも診断できます。</p></details>
+<details><summary><b>貼り付けたデータは保存されますか?</b></summary><p>採点はブラウザ内で行われ、診断内容はこのページに保存されません。診断のためページの取得だけサーバーを経由し、AI講評を使う場合のみ文章の一部がAIに送信されます。</p></details>
+<details><summary><b>スコアが低いと法令違反ですか?</b></summary><p>いいえ。ホームページ上の情報の見せ方の評価であり、許可や認定の有無を判定するものではありません。</p></details>
+<details><summary><b>採点基準は変えられますか?</b></summary><p>業種(収集運搬のみ/処分あり等)に合わせた配点調整が可能です。</p></details></div></div></section>
+
+<footer><h2 style="margin:0 0 8px">診断結果の改善、ご相談ください</h2><p style="opacity:.9">改善提案の実施やホームページ制作のご相談を受け付けています。</p><a class="btn w" href="mailto:info@example.com?subject=HP診断の改善相談">改善を相談する</a><p style="font-size:.75rem;opacity:.7;margin-top:24px">※ 本診断は参考評価であり、許可・認定の有無を保証するものではありません。</p></footer>
+
+<script>
+const CATS=["許可・法令","信頼性・透明性","問い合わせ導線","実績・事例","集客基盤","採用"];
+const L=1; // 優良基準対応フラグ
+const R=[
+[0,"許可番号・許可証の記載",7,c=>/許可(番号|証)|第\s*\d{5,}\s*号|許可第/.test(c.t),"収集運搬・処分業の許可番号と許可証画像を会社概要とトップに掲載しましょう。排出事業者が最初に確認する情報です。",L],
+[0,"業の区分(収集運搬/処分)",4,c=>/収集運搬|中間処理|最終処分|処分業/.test(c.t),"「収集運搬」「中間処理」など、許可で何ができるかを明記しましょう。"],
+[0,"対応品目の列挙",5,c=>(c.t.match(/廃プラスチック|汚泥|木くず|金属くず|廃油|がれき|紙くず|ガラス|繊維くず|燃え殻|廃酸|廃アルカリ|動植物性残さ/g)||[]).length>=3,"取扱品目を3種類以上、一覧で示しましょう。品目名での検索流入にもつながります。"],
+[0,"対応エリアの明示",4,c=>/(対応|収集|営業|サービス)エリア|対応地域|対象地域/.test(c.t),"対応エリアを市区町村単位で明記し「〇〇市 産廃」の検索に備えましょう。"],
+[0,"法令遵守・適正処理の姿勢",4,c=>/法令遵守|コンプライアンス|適正処理|不法投棄/.test(c.t),"法令遵守・適正処理の方針を示しましょう。(優良基準の「遵法性」に対応)",L],
+[1,"優良認定の表示",6,c=>/優良(産廃)?(処理)?業者|優良認定|優良さんぱい/.test(c.t),"優良認定があればマーク付きで目立つ位置に。未取得なら取得を検討しましょう。",L],
+[1,"ISO・エコアクション21等",4,c=>/ISO\s*-?\s*(14001|9001|45001)|エコアクション\s*21|みちのくEMS|KES/.test(c.t),"環境認証の取得状況を掲載しましょう。",L],
+[1,"電子マニフェスト対応",5,c=>/電子マニフェスト|JWNET/.test(c.t),"電子マニフェスト(JWNET)対応を明記しましょう。",L],
+[1,"産廃情報ネット等での情報公開",4,c=>/産廃情報ネット|さんぱいくん|優良さんぱいナビ|情報公開/.test(c.t),"産廃情報ネットの公開ページへのリンクを貼りましょう。(優良基準の「事業の透明性」)",L],
+[1,"処理フロー・リサイクル説明",3,c=>/処理(の)?(フロー|流れ|工程)|リサイクル率|再資源化|再生/.test(c.t),"受入から処理・最終処分までの流れを図で示しましょう。"],
+[1,"決算・財務の開示",2,c=>/決算(書|公告)|財務|自己資本/.test(c.t),"決算情報の開示は取引先の安心材料になります。",L],
+[2,"電話番号(タップ発信)",6,c=>/href=["']tel:/.test(c.h),"電話番号を tel: リンクにして、ヘッダーに常時表示しましょう。"],
+[2,"問い合わせフォーム",5,c=>/<form/i.test(c.h)||/お問い合わせ|お問合せ/.test(c.t),"お問い合わせへの導線をトップとページ下部に置きましょう。"],
+[2,"見積もり依頼の導線",4,c=>/見積/.test(c.t),"「無料見積もり」ボタンで心理的ハードルを下げましょう。"],
+[2,"料金の目安",3,c=>/料金|費用|価格|単価/.test(c.t),"料金の決まり方や目安を載せ、比較検討中の離脱を防ぎましょう。"],
+[2,"受入条件・処理能力",2,c=>/受入条件|受け入れ条件|処理能力|t\s*\/\s*日|トン\s*\/\s*日/.test(c.t),"受入条件や処理能力(t/日)を示すと問い合わせの質が上がります。"],
+[3,"事例・実績の掲載",5,c=>/導入事例|取引実績|実績|事例|お客様の声/.test(c.t),"取引先の業種や対応事例を掲載しましょう。"],
+[3,"画像の充実(5枚以上)",4,c=>(c.h.match(/<img/gi)||[]).length>=5,"施設・車両・スタッフの写真を増やし、現場の安心感を伝えましょう。"],
+[3,"施設・設備・車両の紹介",3,c=>/施設|設備|工場|プラント|処理場|車両/.test(c.t),"処理施設や保有車両の紹介ページを作りましょう。"],
+[3,"見学の受入",2,c=>/見学/.test(c.t),"施設見学の受入を案内すると、透明性の訴求になります。"],
+[4,"HTTPS(SSL)対応",3,c=>c.url?/^https:/i.test(c.url):/https:\/\//i.test(c.h),"HTTPS化されていないとブラウザが警告を出し、信頼を損ないます。"],
+[4,"スマホ対応",3,c=>/name=["']viewport/i.test(c.h),"スマホ表示に対応させましょう。現場担当者はスマホで検索します。"],
+[4,"titleに業種キーワード",3,c=>/<title>[^<]*(産廃|産業廃棄物|廃棄物|収集運搬|リサイクル)/.test(c.h),"titleに「産業廃棄物」+地域名を入れましょう。"],
+[4,"メタディスクリプション",2,c=>/name=["']description["'][^>]*content=["'][^"']{30,}/i.test(c.h),"検索結果に出る説明文(80〜120字)を設定しましょう。"],
+[4,"h1見出し",2,c=>/<h1[\s>]/i.test(c.h),"ページ主題を示すh1を1つ設定しましょう。"],
+[4,"更新日の表示",1,c=>/(更新日|最終更新|NEWS|お知らせ)/i.test(c.t)||/令和\d+年/.test(c.t),"お知らせや更新日で、運営が続いている安心感を出しましょう。"],
+[5,"採用情報",4,c=>/採用|求人|募集要項|ドライバー募集/.test(c.t),"採用ページを設けましょう。"]
+];
+
+const $=id=>document.getElementById(id),CL=["#12804f","#e84d1c"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON=["📋","🏅","📞","🏭","🔍","👷"];
+$("cards").innerHTML=CATS.map((n,i)=>{const it=R.filter(r=>r[0]==i);return`<div class="card"><div class="ic">${ICON[i]}</div><h3>${n} <span class="sub">${it.reduce((s,r)=>s+r[2],0)}点</span></h3><ul>${it.map(r=>`<li>${r[1]}${r[5]?'<span class="off">優良</span>':""}</li>`).join("")}</ul></div>`}).join("");
+function score(h,url){
+  const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style").forEach(e=>e.remove());
+  const c={h,t:(d.body?d.body.textContent:"").replace(/\s+/g," "),url};
+  const res=R.map(r=>({cat:r[0],name:r[1],pt:r[2],ok:!!r[3](c),tip:r[4],off:r[5]}));
+  const cs=CATS.map((n,i)=>{const it=res.filter(r=>r.cat==i);return{n,m:it.reduce((s,r)=>s+r.pt,0),g:it.reduce((s,r)=>s+(r.ok?r.pt:0),0)}});
+  return{res,cs,tot:res.reduce((s,r)=>s+(r.ok?r.pt:0),0)};
+}
+
+const rank=t=>t>=85?"S 非常に優秀":t>=70?"A 良好":t>=50?"B 改善の余地あり":t>=30?"C 要改善":"D 大幅改善が必要";
+const TECH=new Set(["HTTPS(SSL)対応","スマホ対応","titleに業種キーワード","メタディスクリプション","h1見出し"]);
+function scoreSite(pages){
+  const per=pages.map(p=>score(p.html,p.url));
+  const res=R.map((r,i)=>{const found=per.map((s,k)=>s.res[i].ok?k:-1).filter(k=>k>=0),ratio=found.length/per.length,tech=TECH.has(r[1]),ok=tech?ratio>=0.8:found.length>0;
+    return{cat:r[0],name:r[1],pt:r[2],ok,got:tech?Math.round(r[2]*ratio):(ok?r[2]:0),tech,ratio,found,tip:r[4],off:r[5]}});
+  const cs=CATS.map((n,i)=>{const it=res.filter(r=>r.cat==i);return{n,m:it.reduce((s,r)=>s+r.pt,0),g:it.reduce((s,r)=>s+r.got,0)}});
+  return{res,cs,tot:res.reduce((s,r)=>s+r.got,0),per,pages};
+}
+function ring(t,col){const r=76,C=2*Math.PI*r;return`<div class="ring"><svg width="180" height="180"><circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--bd)" stroke-width="13"/><circle cx="90" cy="90" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-t/100)}"/></svg><div class="n"><b>${t}</b><span class="sub">/100</span></div></div>`}
+let LAST=null;
+async function run(){
+  let hA=$("sA").value.trim(),pages=null;const hB="";const url0=$("uA").value.trim();
+  if(hA.length<50&&!url0){alert("診断したいページのURLを入力してください(「サンプルで試す」も使えます)");return}
+  const fp=hA.length<50?fetch("/api/crawl?url="+encodeURIComponent(url0)).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"取得に失敗しました");return j}):null;
+  $("res").style.display="none";$("scan").style.display="block";
+  const st=["サイト内のページを巡回中","許可・法令の記載を確認","信頼性・認定情報を確認","問い合わせ導線を確認","集客基盤を確認","スコアを集計"];
+  $("steps").innerHTML=st.map((s,i)=>`<li id="s${i}">✔ ${s}</li>`).join("");
+  for(let i=0;i<st.length;i++){$("s"+i).className="on";await new Promise(r=>setTimeout(r,380))}
+  if(fp){try{const j=await fp;pages=j.pages;hA=j.pages[0].html;$("uA").value=j.finalUrl}catch(e){$("scan").style.display="none";alert("ページを取得できませんでした:"+e.message+"\nHTMLソース貼り付けでもお試しください。");return}}
+  $("scan").style.display="none";
+  if(!pages)pages=[{url:$("uA").value.trim(),html:hA}];
+  const A=scoreSite(pages),B=hB.length>=50?score(hB,""):null;
+  const nA=esc($("nA").value||"自社サイト"),nB="比較サイト";
+  LAST={pages,A,B,nA:$("nA").value||"自社サイト",nB:"比較サイト",h:hA};
+  const ng=A.res.filter(r=>!r.ok).sort((a,b)=>b.pt-a.pt);
+  const one=(S,n,col)=>`<div>${ring(S.tot,col)}<div style="font-weight:800;margin-top:8px">${n}</div><span class="rank">${rank(S.tot)}</span></div>`;
+  const q3=ng.slice(0,3).reduce((s,r)=>s+r.pt,0);
+  $("top").innerHTML=one(A,nA,CL[0])+(B?one(B,nB,CL[1]):`<div style="text-align:left"><h3>診断サマリー</h3><p class="sub">${A.tot>=70?"信頼に必要な情報が概ね揃っています。":"排出事業者が取引先選びで見る情報に不足があります。"}上位3件を直すと <b style="color:var(--ac)">${Math.min(100,A.tot+q3)}点</b> まで伸びる見込みです。</p></div>`);
+  $("kpi").innerHTML=`<div><b>${A.res.filter(r=>r.ok).length}/${A.res.length}</b><span>達成項目</span></div><div><b>${A.res.filter(r=>r.off&&r.ok).length}/${A.res.filter(r=>r.off).length}</b><span>優良基準対応項目</span></div><div><b>+${q3}点</b><span>上位3件の改善効果</span></div>`;
+  $("gap").innerHTML=B?(()=>{const g=A.res.filter((r,i)=>!r.ok&&B.res[i].ok);return`<div class="gap"><b>${nB}にあって${nA}にない項目(${g.length}件)</b><br>${g.length?g.map(r=>esc(r.name)).join("、"):"なし"}</div>`})():"";
+  $("cats").innerHTML=A.cs.map((x,i)=>{const row=(S,col)=>`<div class="bar"><i style="width:${S.cs[i].g/S.cs[i].m*100}%;background:${col}"></i></div>`;return`<div class="cat"><div><b>${ICON[i]} ${x.n}</b><br><span class="sub">${A.cs[i].g}${B?" vs "+B.cs[i].g:""} / ${x.m}</span></div><div>${row(A,CL[0])}${B?row(B,CL[1]):""}</div></div>`}).join("");
+  radar(A,B);
+  const rm=[["今週やること",ng.slice(0,3)],["今月中に",ng.slice(3,7)],["中長期で",ng.slice(7)]];
+  $("rm").innerHTML=rm.map(([t,l])=>`<div><h4>${t}</h4><ul style="padding-left:1.1em;margin:0">${l.length?l.map(r=>`<li>${esc(r.name)} <span class="sub">+${r.pt}</span></li>`).join(""):'<li class="sub">なし</li>'}</ul></div>`).join("");
+  $("sug").innerHTML=ng.length?ng.map(r=>`<div class="sg"><span class="pri ${r.pt>=6?"hi":r.pt>=4?"md":"lo"}">${r.pt>=6?"優先度:高":r.pt>=4?"中":"低"} +${r.pt}点</span><div><b>${esc(r.name)}</b>${r.off?'<span class="off">優良</span>':""}<br><span class="sub">${esc(r.tip)}</span></div></div>`).join(""):"すべての項目を満たしています。";
+  const info=A.per.map((sc,k)=>{const d=new DOMParser().parseFromString(pages[k].html,"text/html");d.querySelectorAll("script,style").forEach(e=>e.remove());return{url:pages[k].url,title:(d.title||"").trim(),h1:!!d.querySelector("h1"),desc:!!d.querySelector('meta[name=description]'),len:(d.body?d.body.textContent:"").replace(/\s+/g,"").length,tot:sc.tot}});
+  const tc={};info.forEach(x=>{tc[x.title]=(tc[x.title]||0)+1});
+  $("pgsub").textContent=pages.length+"ページを巡回して総合評価しました。";
+  $("pgs").innerHTML="<table><tr><th>ページ</th><th>文字数</th><th>指摘</th></tr>"+info.map(x=>{const f=[];if(!x.title)f.push("titleなし");else if(tc[x.title]>1)f.push("title重複");if(!x.h1)f.push("h1なし");if(!x.desc)f.push("説明文なし");if(x.len<300)f.push("本文が少ない");let path=x.url;try{const u=new URL(x.url);path=u.pathname+u.search}catch(e){}return`<tr><td>${esc(x.title||"(無題)")}<br><span class="sub">${esc(path)}</span></td><td>${x.len}</td><td class="${f.length?"ng":"ok"}">${f.length?f.join("、"):"問題なし"}</td></tr>`}).join("")+"</table>";
+  $("all").innerHTML="<table><tr><th>項目</th><th>カテゴリ</th><th>配点</th><th>結果</th><th>掲載ページ</th></tr>"+A.res.map(r=>`<tr><td>${esc(r.name)}</td><td>${CATS[r.cat]}</td><td>${r.pt}</td><td class="${r.ok?"ok":"ng"}">${r.ok?"✔":"✖"}</td><td class="sub">${r.tech?Math.round(r.ratio*100)+"%のページで達成":(r.found.length?r.found.length+"ページ":"なし")}</td></tr>`).join("")+"</table>";
+  $("ai").textContent="";$("res").style.display="block";$("res").scrollIntoView({behavior:"smooth"});
+}
+function radar(A,B){
+  const cx=170,cy=150,R0=100,n=6,p=(i,v)=>{const a=-Math.PI/2+2*Math.PI*i/n;return[cx+R0*v*Math.cos(a),cy+R0*v*Math.sin(a)]};
+  let s="";[.25,.5,.75,1].forEach(v=>s+=`<polygon points="${A.cs.map((_,i)=>p(i,v)).join(" ")}" fill="none" stroke="var(--bd)"/>`);
+  A.cs.forEach((x,i)=>{const q=p(i,1.2);s+=`<line x1="${cx}" y1="${cy}" x2="${p(i,1)[0]}" y2="${p(i,1)[1]}" stroke="var(--bd)"/><text x="${q[0]}" y="${q[1]}" font-size="11" text-anchor="middle" fill="var(--tx)">${x.n}</text>`});
+  [[A,CL[0]],[B,CL[1]]].forEach(([S,c])=>{if(S)s+=`<polygon points="${S.cs.map((x,i)=>p(i,x.g/x.m)).join(" ")}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="2.5"/>`});
+  $("radar").innerHTML=s;
+}
+$("go").onclick=()=>run();
+$("sample").onclick=()=>{
+  $("nA").value="サンプル環境(株)";$("uA").value="http://example-a.co.jp/";
+  $("sA").value=`<html><head><title>〇〇市の産業廃棄物収集運搬|サンプル環境</title></head><body><h1>産廃の収集運搬</h1><a href="tel:0312345678">電話</a><p>許可番号 第01300012345号</p><p>廃プラスチック、汚泥、木くず対応</p><p>お問い合わせはこちら</p><img src=a><img src=b></body></html>`;
+  run();
+};
+// CSV
+$("csv").onclick=()=>{if(!LAST)return;const {A}=LAST;
+  const t="\ufeff項目,カテゴリ,配点,結果\n"+A.res.map(r=>[r.name,CATS[r.cat],r.pt,r.ok?"○":"×"].join(",")).join("\n")+"\n合計,,100,"+A.tot;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="hp-shindan.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+// AI
+$("aibtn").onclick=async()=>{if(!LAST)return;$("aibtn").disabled=true;$("ai").textContent="生成中…";
+  const text=LAST.pages.map(p=>{const d=new DOMParser().parseFromString(p.html,"text/html");d.querySelectorAll("script,style").forEach(e=>e.remove());return"■"+p.url+"\n"+(d.body?d.body.textContent:"").replace(/\s+/g," ").slice(0,450)}).join("\n").slice(0,5000);
+  try{const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,score:LAST.A.tot,missing:LAST.A.res.filter(r=>!r.ok).map(r=>r.name)})});
+    const j=await r.json();$("ai").textContent=j.text||j.error||"生成できませんでした"}catch(e){$("ai").textContent="AI講評を生成できませんでした。"}
+  $("aibtn").disabled=false};
+$("aic").style.display="block";
+</script></body></html>
