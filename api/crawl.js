@@ -21,6 +21,32 @@ function extractLinks(html, base) {
   }
   return out;
 }
+
+// ---- robots.txt(サイト側の「巡回しないでほしい場所」)に従う ----
+function parseRobots(txt) {
+  const groups = []; let cur = null, lastWasAgent = false;
+  for (let line of txt.split(/\r?\n/)) {
+    line = line.replace(/#.*/, "").trim(); const i = line.indexOf(":"); if (i < 0) continue;
+    const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
+    if (k === "user-agent") { if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(v.toLowerCase()); lastWasAgent = true; }
+    else if ((k === "allow" || k === "disallow") && cur) { cur.rules.push({ allow: k === "allow", path: v }); lastWasAgent = false; }
+    else lastWasAgent = false;
+  }
+  const g = groups.find((x) => x.agents.includes("sanpaihpchecker")) || groups.find((x) => x.agents.includes("*"));
+  return g ? g.rules : [];
+}
+function allowed(rules, u) {
+  const target = u.pathname + u.search; let best = null;
+  for (const r of rules) {
+    if (!r.path) continue;
+    const re = new RegExp("^" + r.path.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$"));
+    if (re.test(target) && (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow))) best = r;
+  }
+  return !best || best.allow;
+}
+async function loadRules(origin) {
+  try { const r = await fetchPage(origin + "/robots.txt", { timeout: 5000, max: 200000 }); return parseRobots(r.html); } catch { return []; }
+}
 // 診断に不要なscript/styleを除いて転送量を減らす
 const slim = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<!--[\s\S]*?-->/g, "").slice(0, 400000);
 
@@ -32,10 +58,13 @@ module.exports = async (req, res) => {
     const maxPages = Math.min(50, Math.max(1, Number(req.query.max) || 30));
     const deadline = Date.now() + (maxPages > 30 ? 50000 : 35000);
     const top = await fetchPage(u);
+    const rules = await loadRules(new URL(top.finalUrl).origin);
+    if (!allowed(rules, new URL(top.finalUrl))) return res.status(403).json({ error: "このサイトはrobots.txtで自動取得を禁止しているため、診断できません。" });
+    let blocked = 0;
     const pages = [{ url: top.finalUrl, html: slim(top.html) }];
     const seen = new Set([norm(new URL(top.finalUrl))]);
     const cand = [];
-    const add = (list) => list.forEach((l) => { if (!seen.has(l.key)) { seen.add(l.key); cand.push(l); } });
+    const add = (list) => list.forEach((l) => { if (seen.has(l.key)) return; seen.add(l.key); if (allowed(rules, new URL(l.url))) cand.push(l); else blocked++; });
     add(extractLinks(top.html, top.finalUrl));
     // sitemap.xml(あれば)からも候補を追加
     try {
@@ -57,6 +86,6 @@ module.exports = async (req, res) => {
     };
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
     res.setHeader("Cache-Control", "s-maxage=300");
-    res.status(200).json({ pages, finalUrl: top.finalUrl, skipped, limited: cand.length > 0 });
+    res.status(200).json({ pages, finalUrl: top.finalUrl, skipped, blocked, limited: cand.length > 0 });
   } catch (e) { res.status(400).json({ error: reason(e) }); }
 };
