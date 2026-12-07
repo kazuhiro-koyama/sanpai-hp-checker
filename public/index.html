@@ -84,7 +84,7 @@ footer{background:linear-gradient(135deg,#093f27,#12804f);color:#fff;text-align:
 <div class="card" id="inp"><div class="grid" style="grid-template-columns:1fr"><div class="box a"><span class="tag" style="background:var(--ac)">自社サイト</span><input id="nA" placeholder="会社名(任意)"><input id="uA" placeholder="https://診断したいサイトのURL" inputmode="url"><label class="sub" style="display:block;margin-top:8px">巡回するページ数 <select id="mx" style="padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="12">12ページ(速い)</option><option value="30" selected>30ページ</option><option value="50">50ページ(時間がかかります)</option></select></label><details><summary>URLで取得できないとき:HTMLソースを貼り付けて診断</summary><textarea id="sA" placeholder="HTMLソースを貼り付け"></textarea>ページを右クリック →「ページのソースを表示」→ 全選択 → コピー</details></div>
 </div>
 
-<button class="btn" id="go">診断スタート</button><button class="btn g" id="sample">サンプルで試す</button></div>
+<label class="sub" style="display:block;margin-top:14px"><input type="checkbox" id="agree" style="width:auto;margin:0 6px 0 0">診断するサイトは<b>自社のサイト、または管理者の許可を得たサイト</b>であり、<a href="#terms">利用上の注意</a>に同意します</label><button class="btn" id="go">診断スタート</button><button class="btn g" id="sample">サンプルで試す</button></div>
 <div class="card" id="scan"><div class="sp"></div><b>診断中…</b><ul id="steps"></ul></div>
 
 <div id="res" class="stack">
@@ -106,7 +106,15 @@ footer{background:linear-gradient(135deg,#093f27,#12804f);color:#fff;text-align:
 <details><summary><b>スコアが低いと法令違反ですか?</b></summary><p>いいえ。ホームページ上の情報の見せ方の評価であり、許可や認定の有無を判定するものではありません。</p></details>
 <details><summary><b>採点基準は変えられますか?</b></summary><p>業種(収集運搬のみ/処分あり等)に合わせた配点調整が可能です。</p></details></div></div></section>
 
-<footer><h2 style="margin:0 0 8px">診断結果の改善、ご相談ください</h2><p style="opacity:.9">改善提案の実施やホームページ制作のご相談を受け付けています。</p><a class="btn w" href="mailto:info@example.com?subject=HP診断の改善相談">改善を相談する</a><p style="font-size:.75rem;opacity:.7;margin-top:24px">※ 本診断は参考評価であり、許可・認定の有無を保証するものではありません。</p></footer>
+<section id="terms"><div class="wrap" style="max-width:720px"><h2 class="t">利用上の注意</h2><p class="lead">ご利用の前にお読みください。</p>
+<div class="card"><ol style="padding-left:1.2em;margin:0;font-size:.9rem">
+<li><b>診断の対象</b>:自社のサイト、または管理者の許可を得たサイトに限ります。</li>
+<li><b>サイトへの配慮</b>:診断時、公開されているページだけを少数取得します。サイトの設定(robots.txt)で巡回が禁止されている場所・サイトは取得しません。</li>
+<li><b>参考評価</b>:点数はホームページ上の情報の見せ方の目安です。許可・認定の有無や、事業の適正さを判定・保証するものではなく、法的な助言でもありません。</li>
+<li><b>データの扱い</b>:取得したページの内容は診断のために一時的に処理し、サーバーに保存しません。AI講評を使う場合のみ、ページの文章の一部をAIサービスに送信します。</li>
+<li><b>免責</b>:診断結果の利用により生じた損害について、運営者は責任を負いません。</li>
+<li><b>運営者</b>:〇〇(会社名・連絡先を記入してください)</li></ol></div></div></section>
+<footer><h2 style="margin:0 0 8px">診断結果の改善、ご相談ください</h2><p style="opacity:.9">改善提案の実施やホームページ制作のご相談を受け付けています。</p><a class="btn w" href="mailto:info@example.com?subject=HP診断の改善相談">改善を相談する</a><p style="font-size:.75rem;opacity:.7;margin-top:24px">※ 本診断は参考評価であり、許可・認定の有無を保証するものではありません。<a href="#terms" style="margin-left:8px">利用上の注意</a></p></footer>
 
 <script>
 const CATS=["許可・法令","信頼性・透明性","問い合わせ導線","実績・事例","集客基盤","採用"];
@@ -167,12 +175,13 @@ let LAST=null;
 async function run(){
   let hA=$("sA").value.trim(),pages=null;const hB="";const url0=$("uA").value.trim();
   if(hA.length<50&&!url0){alert("診断したいページのURLを入力してください(「サンプルで試す」も使えます)");return}
+  if(hA.length<50&&!$("agree").checked){alert("「利用上の注意」への同意にチェックを入れてください");return}
   const fp=hA.length<50?fetch("/api/crawl?max="+$("mx").value+"&url="+encodeURIComponent(url0)).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"取得に失敗しました");return j}):null;
   $("res").style.display="none";$("scan").style.display="block";
   const st=["サイト内のページを巡回中","許可・法令の記載を確認","信頼性・認定情報を確認","問い合わせ導線を確認","集客基盤を確認","スコアを集計"];
   $("steps").innerHTML=st.map((s,i)=>`<li id="s${i}">✔ ${s}</li>`).join("");
   for(let i=0;i<st.length;i++){$("s"+i).className="on";await new Promise(r=>setTimeout(r,380))}
-  if(fp){try{const j=await fp;pages=j.pages;hA=j.pages[0].html;$("uA").value=j.finalUrl}catch(e){$("scan").style.display="none";alert("ページを取得できませんでした:"+e.message+"\nHTMLソース貼り付けでもお試しください。");return}}
+  if(fp){try{const j=await fp;window.__blk=j.blocked||0;pages=j.pages;hA=j.pages[0].html;$("uA").value=j.finalUrl}catch(e){$("scan").style.display="none";alert("ページを取得できませんでした:"+e.message+"\nHTMLソース貼り付けでもお試しください。");return}}
   $("scan").style.display="none";
   if(!pages)pages=[{url:$("uA").value.trim(),html:hA}];
   const A=scoreSite(pages),B=hB.length>=50?score(hB,""):null;
