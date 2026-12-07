@@ -1,46 +1,62 @@
-// サイト内の主要ページを巡回して返す
+// サイト内の主要ページを巡回して返す(トップ → 内部リンク → さらにその先、sitemap.xmlも利用)
 const { fetchPage, reason } = require("./_lib");
 const SKIP = /\.(pdf|jpe?g|png|gif|svg|webp|zip|docx?|xlsx?|pptx?|mp4|css|js|xml|ico)(\?|$)/i;
-const KEYS = [/company|about|corporate|gaiyo|outline|profile|greeting/i, /service|business|jigyo|work|recycl|waste|haiki|sanpai|item/i,
+const KEYS = [/company|about|corporate|gaiyo|outline|profile|greeting/i, /service|business|jigyo|work|recycl|waste|haiki|sanpai|item|industrial/i,
   /permit|license|kyoka|certif|iso|eco|quality|policy/i, /case|jisseki|result|works|voice/i, /recruit|career|saiyo|job|entry/i,
-  /contact|inquiry|toiawase|estimate|mitsumori|price|fee|faq/i, /facility|plant|access|flow|area|news|manifest/i,
+  /contact|inquiry|toiawase|estimate|mitsumori|price|fee|faq/i, /facility|plant|access|flow|area|news|manifest|vehicle/i,
   /会社|事業|許可|実績|事例|採用|問い合わせ|問合|見積|料金|施設|処理|取扱|品目|認定|方針|アクセス|流れ|エリア/];
 const host = (h) => h.replace(/^www\./, "");
-function links(html, base) {
-  const out = new Map();
+const norm = (u) => u.origin + u.pathname.replace(/\/$/, "") + u.search;
+const rate = (u, text = "") => KEYS.filter((k) => k.test(decodeURI(u.pathname) + " " + text)).length * 10 - u.pathname.split("/").length;
+
+function extractLinks(html, base) {
+  const b = new URL(base), out = [];
   const re = /<a\s[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi; let m;
   while ((m = re.exec(html))) {
     try {
       const u = new URL(m[1], base); u.hash = "";
-      if (!/^https?:$/.test(u.protocol) || host(u.hostname) !== host(new URL(base).hostname) || SKIP.test(u.pathname + u.search)) continue;
-      const key = u.origin + u.pathname.replace(/\/$/, "") + u.search;
-      if (key === new URL(base).origin + new URL(base).pathname.replace(/\/$/, "") + new URL(base).search) continue;
-      const text = m[2].replace(/<[^>]+>/g, "").trim();
-      const score = KEYS.filter((k) => k.test(decodeURI(u.pathname) + " " + text)).length * 10 - u.pathname.split("/").length;
-      if (!out.has(key) || out.get(key).score < score) out.set(key, { url: u.href, score });
+      if (!/^https?:$/.test(u.protocol) || host(u.hostname) !== host(b.hostname) || SKIP.test(u.pathname + u.search)) continue;
+      out.push({ url: u.href, key: norm(u), score: rate(u, m[2].replace(/<[^>]+>/g, "").trim()) });
     } catch {}
   }
-  return [...out.values()].sort((a, b) => b.score - a.score).map((x) => x.url);
+  return out;
 }
+// 診断に不要なscript/styleを除いて転送量を減らす
+const slim = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<!--[\s\S]*?-->/g, "").slice(0, 400000);
+
 module.exports = async (req, res) => {
   try {
     let u = String(req.query.url || "").trim();
     if (!u) return res.status(400).json({ error: "URLを入力してください" });
     if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-    const maxPages = Math.min(15, Math.max(1, Number(req.query.max) || 12));
+    const maxPages = Math.min(50, Math.max(1, Number(req.query.max) || 30));
+    const deadline = Date.now() + (maxPages > 30 ? 50000 : 35000);
     const top = await fetchPage(u);
-    const pages = [{ url: top.finalUrl, html: top.html }];
-    const queue = links(top.html, top.finalUrl).slice(0, maxPages - 1);
-    const deadline = Date.now() + 22000; let skipped = 0;
+    const pages = [{ url: top.finalUrl, html: slim(top.html) }];
+    const seen = new Set([norm(new URL(top.finalUrl))]);
+    const cand = [];
+    const add = (list) => list.forEach((l) => { if (!seen.has(l.key)) { seen.add(l.key); cand.push(l); } });
+    add(extractLinks(top.html, top.finalUrl));
+    // sitemap.xml(あれば)からも候補を追加
+    try {
+      const sm = await fetchPage(new URL("/sitemap.xml", top.finalUrl).href, { timeout: 5000, max: 500000 });
+      const b = new URL(top.finalUrl);
+      add([...sm.html.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].slice(0, 300).map((m) => { try { const x = new URL(m[1]); return { url: x.href, key: norm(x), score: rate(x) - 5, ok: host(x.hostname) === host(b.hostname) && !SKIP.test(x.pathname) }; } catch { return null; } }).filter((x) => x && x.ok));
+    } catch {}
+    let skipped = 0, taken = 1;
     const worker = async () => {
-      while (queue.length && Date.now() < deadline) {
-        const next = queue.shift();
-        try { const p = await fetchPage(next, { timeout: 8000, max: 1024 * 1024 }); pages.push({ url: p.finalUrl, html: p.html }); }
-        catch { skipped++; }
+      while (taken < maxPages && cand.length && Date.now() < deadline) {
+        cand.sort((a, b) => b.score - a.score);
+        const next = cand.shift(); taken++;
+        try {
+          const p = await fetchPage(next.url, { timeout: 8000, max: 1024 * 1024 });
+          pages.push({ url: p.finalUrl, html: slim(p.html) });
+          add(extractLinks(p.html, p.finalUrl));
+        } catch { skipped++; taken--; }
       }
     };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
     res.setHeader("Cache-Control", "s-maxage=300");
-    res.status(200).json({ pages, finalUrl: top.finalUrl, skipped });
+    res.status(200).json({ pages, finalUrl: top.finalUrl, skipped, limited: cand.length > 0 });
   } catch (e) { res.status(400).json({ error: reason(e) }); }
 };
