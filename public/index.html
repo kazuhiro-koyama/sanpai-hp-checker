@@ -80,8 +80,8 @@ footer{background:linear-gradient(135deg,#093f27,#12804f);color:#fff;text-align:
 <div class="card"><div class="ic">🤖</div><h3>AIによる講評</h3><p class="sub">ルール判定に加え、AIが文章面の強みと改善点をコメントします。</p></div>
 <div class="card"><div class="ic">📄</div><h3>レポート出力</h3><p class="sub">CSVのダウンロードと印刷/PDF保存で、社内共有や提案資料に使えます。</p></div></div></div></section>
 
-<section id="diag"><div class="wrap stack"><h2 class="t">無料HP診断(サイト全体)</h2><p class="lead">サイトのURLを入力するだけ。トップページから会社概要・事業内容・採用など主要ページ(最大12ページ)を自動で巡回し、サイト全体を総合採点します。比較サイトは任意です。</p>
-<div class="card" id="inp"><div class="grid" style="grid-template-columns:1fr"><div class="box a"><span class="tag" style="background:var(--ac)">自社サイト</span><input id="nA" placeholder="会社名(任意)"><input id="uA" placeholder="https://診断したいサイトのURL" inputmode="url"><details><summary>URLで取得できないとき:HTMLソースを貼り付けて診断</summary><textarea id="sA" placeholder="HTMLソースを貼り付け"></textarea>ページを右クリック →「ページのソースを表示」→ 全選択 → コピー</details></div>
+<section id="diag"><div class="wrap stack"><h2 class="t">無料HP診断(サイト全体)</h2><p class="lead">サイトのURLを入力するだけ。トップページから会社概要・事業内容・採用など主要ページ(最大50ページ)を自動で巡回し、サイト全体を総合採点します。比較サイトは任意です。</p>
+<div class="card" id="inp"><div class="grid" style="grid-template-columns:1fr"><div class="box a"><span class="tag" style="background:var(--ac)">自社サイト</span><input id="nA" placeholder="会社名(任意)"><input id="uA" placeholder="https://診断したいサイトのURL" inputmode="url"><label class="sub" style="display:block;margin-top:8px">巡回するページ数 <select id="mx" style="padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="12">12ページ(速い)</option><option value="30" selected>30ページ</option><option value="50">50ページ(時間がかかります)</option></select></label><details><summary>URLで取得できないとき:HTMLソースを貼り付けて診断</summary><textarea id="sA" placeholder="HTMLソースを貼り付け"></textarea>ページを右クリック →「ページのソースを表示」→ 全選択 → コピー</details></div>
 </div>
 
 <button class="btn" id="go">診断スタート</button><button class="btn g" id="sample">サンプルで試す</button></div>
@@ -101,7 +101,7 @@ footer{background:linear-gradient(135deg,#093f27,#12804f);color:#fff;text-align:
 <section id="items"><div class="wrap"><h2 class="t">診断する6カテゴリ・27項目</h2><p class="lead">「優良」は優良産廃処理業者認定の基準に対応する項目です。</p><div class="g3" id="cards"></div></div></section>
 
 <section id="faq"><div class="wrap" style="max-width:720px"><h2 class="t">よくある質問</h2><br>
-<div class="card"><details open><summary><b>URLを入れるだけで診断できませんか?</b></summary><p>はい。サイトのURLを入力すると、トップページと内部リンクから主要ページ(最大12ページ)を自動で巡回して採点します。取得できない場合のみ、HTMLソースの貼り付けでも診断できます。</p></details>
+<div class="card"><details open><summary><b>URLを入れるだけで診断できませんか?</b></summary><p>はい。サイトのURLを入力すると、トップページと内部リンクから主要ページ(最大50ページ)を自動で巡回して採点します。取得できない場合のみ、HTMLソースの貼り付けでも診断できます。</p></details>
 <details><summary><b>貼り付けたデータは保存されますか?</b></summary><p>採点はブラウザ内で行われ、診断内容はこのページに保存されません。診断のためページの取得だけサーバーを経由し、AI講評を使う場合のみ文章の一部がAIに送信されます。</p></details>
 <details><summary><b>スコアが低いと法令違反ですか?</b></summary><p>いいえ。ホームページ上の情報の見せ方の評価であり、許可や認定の有無を判定するものではありません。</p></details>
 <details><summary><b>採点基準は変えられますか?</b></summary><p>業種(収集運搬のみ/処分あり等)に合わせた配点調整が可能です。</p></details></div></div></section>
@@ -167,7 +167,7 @@ let LAST=null;
 async function run(){
   let hA=$("sA").value.trim(),pages=null;const hB="";const url0=$("uA").value.trim();
   if(hA.length<50&&!url0){alert("診断したいページのURLを入力してください(「サンプルで試す」も使えます)");return}
-  const fp=hA.length<50?fetch("/api/crawl?url="+encodeURIComponent(url0)).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"取得に失敗しました");return j}):null;
+  const fp=hA.length<50?fetch("/api/crawl?max="+$("mx").value+"&url="+encodeURIComponent(url0)).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"取得に失敗しました");return j}):null;
   $("res").style.display="none";$("scan").style.display="block";
   const st=["サイト内のページを巡回中","許可・法令の記載を確認","信頼性・認定情報を確認","問い合わせ導線を確認","集客基盤を確認","スコアを集計"];
   $("steps").innerHTML=st.map((s,i)=>`<li id="s${i}">✔ ${s}</li>`).join("");
