@@ -29,6 +29,7 @@ function decode(buf, ct) {
 }
 
 async function fetchPage(u, { timeout = 10000, max = 2 * 1024 * 1024 } = {}) {
+  const t0 = Date.now();
   let url = await guard(u), r;
   for (let i = 0; i < 4; i++) {
     r = await fetch(url, {
@@ -44,7 +45,8 @@ async function fetchPage(u, { timeout = 10000, max = 2 * 1024 * 1024 } = {}) {
   if (!/html|xml|text/i.test(r.headers.get("content-type") || "text/html")) throw new Error("HTMLではありません");
   const chunks = []; let size = 0;
   for await (const c of r.body) { size += c.length; if (size > max) break; chunks.push(c); }
-  return { html: decode(Buffer.concat(chunks), r.headers.get("content-type")), finalUrl: url.href };
+  const hd = {}; for (const k of ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "content-encoding", "cache-control"]) { const v = r.headers.get(k); if (v) hd[k] = v.slice(0, 200); }
+  return { html: decode(Buffer.concat(chunks), r.headers.get("content-type")), finalUrl: url.href, ms: Date.now() - t0, bytes: size, headers: hd };
 }
 const reason = (e) => (e && e.message ? e.message : "取得に失敗しました") + (e && e.cause && (e.cause.code || e.cause.message) ? `(${e.cause.code || e.cause.message})` : "");
-module.exports = { fetchPage, reason };
+module.exports = { fetchPage, reason, guard };
