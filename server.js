@@ -7,6 +7,7 @@ const routes = {
   "/api/crawl": { h: require("./api/crawl"), limit: 20 }, // 1IPあたり1時間の上限回数
   "/api/analyze": { h: require("./api/analyze"), limit: 40 },
   "/api/ai": { h: require("./api/ai"), limit: 10 },
+  "/api/psi": { h: require("./api/psi"), limit: 10 },
 };
 const hits = new Map();
 function limited(ip, route, max) {
@@ -27,6 +28,10 @@ http.createServer(async (req, res) => {
     const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
     if (limited(ip, u.pathname, r.limit)) return res.status(429).json({ error: "利用回数の上限に達しました。しばらく時間をおいてお試しください。" });
     req.query = Object.fromEntries(u.searchParams);
+    if (u.pathname === "/api/crawl" || u.pathname === "/api/psi") { // 同じサイトを何度も診断して相手に負担をかけない(全利用者合計・1時間6回)
+      let h = ""; try { h = new URL(/^https?:/i.test(req.query.url || "") ? req.query.url : "https://" + req.query.url).hostname.replace(/^www\./, ""); } catch {}
+      if (h && limited("site:" + h, u.pathname, 6)) return res.status(429).json({ error: "このサイトは短時間に何度も診断されています。しばらく時間をおいてお試しください。" });
+    }
     if (req.method === "POST") {
       let b = ""; for await (const c of req) { b += c; if (b.length > 2e5) return res.status(413).json({ error: "too large" }); }
       try { req.body = JSON.parse(b || "{}"); } catch { req.body = {}; }
