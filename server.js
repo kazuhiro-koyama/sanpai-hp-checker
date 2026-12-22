@@ -8,6 +8,7 @@ const routes = {
   "/api/analyze": { h: require("./api/analyze"), limit: 40 },
   "/api/ai": { h: require("./api/ai"), limit: 10 },
   "/api/psi": { h: require("./api/psi"), limit: 10 },
+  "/api/lead": { h: require("./api/lead"), limit: 5 },
 };
 const hits = new Map();
 function limited(ip, route, max) {

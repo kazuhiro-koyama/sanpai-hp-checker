@@ -14,6 +14,13 @@ URLを入れるだけで、サイト内の主要ページ(最大12ページ)を�
 Googleの PageSpeed Insights を使います。APIキーなしでも動きますが、利用回数がすぐ上限になります。
 無料のAPIキー(Google Cloudで発行)を、Renderの Environment に `PSI_API_KEY` として登録すると、安定して使えます。
 
+## ご相談フォームの受付先(必須:どちらか)
+診断結果の画面の「改善のご相談」から届いた内容の通知先です。サーバーには保存しません。
+- Slack/Discordなど:`LEAD_WEBHOOK_URL`(Incoming Webhook のURL)
+- メール(Resend):`RESEND_API_KEY`、`LEAD_FROM_EMAIL`(送信元・Resendで認証済み)、`LEAD_TO_EMAIL`(通知を受け取るアドレス)
+- 相談者への自動返信:`AUTO_REPLY=1`
+どれも未設定だと、相談の送信は「受付できません」と表示されます。
+
 ## 仕様
 - 利用回数の制限:1IPあたり1時間に 診断20回 / AI講評10回(server.js 冒頭で変更可)
 - 社内ネットワーク宛てのURLは取得しない対策入り
